@@ -1,10 +1,9 @@
-// src/orchestrator.js
 const { callLLM } = require('./llm');
 const { runAnalyticsAgent } = require('./agents/ga4Agent');
 const { runSEOAgent } = require('./agents/seoAgent');
 
 async function orchestrate(userQuery, propertyId) {
-    console.log(`🤖 Orchestrator processing: "${userQuery}"`);
+    console.log(`Orchestrator processing: "${userQuery}"`);
 
     // 1. Detect Intent
     const systemPrompt = `
@@ -22,7 +21,7 @@ async function orchestrate(userQuery, propertyId) {
     ], true);
 
     const intentData = JSON.parse(intentRaw);
-    console.log(`🧭 Intent Detected: ${intentData.intent}`);
+    console.log(`Intent Detected: ${intentData.intent}`);
 
     let result;
 
@@ -36,7 +35,7 @@ async function orchestrate(userQuery, propertyId) {
             result = await runSEOAgent(userQuery);
         } 
         else if (intentData.intent === "both") {
-            console.log("⚡ Executing Multi-Agent Fusion...");
+            console.log("Executing Multi-Agent Fusion...");
             
             // Run both agents in parallel to save time
             // We pass 'true' to get RAW JSON data, not text summaries
@@ -50,7 +49,7 @@ async function orchestrate(userQuery, propertyId) {
             const safeSEO = Array.isArray(seoData) ? seoData.slice(0, 50) : seoData;
 
             // 3. Fusion by LLM
-            console.log("🔗 Merging data...");
+            console.log("Merging data...");
             result = await callLLM([
                 { role: "system", content: "You are a Data Analyst. Combine the provided Google Analytics data and SEO Audit data to answer the user's request. Match page paths (e.g., /home) with full URLs if necessary." },
                 { role: "user", content: `User Query: ${userQuery}\n\nGA4 Data:\n${JSON.stringify(safeGA4)}\n\nSEO Audit Data:\n${JSON.stringify(safeSEO)}` }
@@ -59,10 +58,6 @@ async function orchestrate(userQuery, propertyId) {
         else {
             result = "I am not sure how to route this query.";
         }
-
-        // 3. Final Formatting
-        // If the result is already a string (summary), return it. 
-        // If it's an object, stringify it.
         return { answer: typeof result === 'string' ? result : JSON.stringify(result) };
 
     } catch (error) {

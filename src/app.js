@@ -1,4 +1,3 @@
-// src/app.js
 const express = require('express');
 const bodyParser = require('body-parser');
 const { orchestrate } = require('./orchestrator');
